@@ -42,7 +42,7 @@ line-length = 100
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP", "SIM", "PL", "RUF"]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "PT", "RET", "N", "PL", "RUF"]
 ignore = ["PLR0913"]  # too many args is fine for strategy/risk constructors
 
 [tool.black]
@@ -55,6 +55,7 @@ strict = true
 warn_unused_ignores = true
 warn_redundant_casts = true
 disallow_untyped_decorators = true
+plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
