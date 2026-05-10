@@ -264,8 +264,75 @@ At this point the repo lives **only on your laptop**. That's fine — everything
 
 ### 2.5 Connect to GitHub (push your local repo up)
 
-#### 2.5.1 Set up SSH auth to GitHub (one-time)
-Test first — if this already says "Hi `<username>`!", skip to §2.5.2:
+You have two ways to authenticate `git push`/`git pull` against GitHub. Pick **one**:
+
+| | Option A — SSH key | Option B — HTTPS + Personal Access Token (PAT) |
+|---|---|---|
+| Setup pain | Medium (one-time keygen + paste pubkey) | Low (paste a token) |
+| Daily use | Zero friction | Zero friction (cached after first use) |
+| Works behind corporate proxy | Often blocked | Almost always works |
+| Token rotation | Rarely needed | Every 90 days (you set the expiry) |
+
+If you've never set up either, **Option B (HTTPS + PAT) is the easiest** and is what's documented in detail below. Option A is summarized after.
+
+#### 2.5.1 Create the empty GitHub repo (do this first, regardless of auth method)
+In the GitHub web UI: **New repository** → name it `quanta` (or `trading_project`) → **Private** → **do NOT** tick "Add a README", "Add .gitignore", or "Add a license" (you already have those locally). Click **Create repository**. Leave the page open — you'll need the URL.
+
+#### 2.5.2 — Option B: HTTPS + Personal Access Token (recommended)
+
+##### Step 1: Generate a fine-grained PAT
+1. Open: **https://github.com/settings/tokens?type=beta** ("Fine-grained tokens").
+2. Click **Generate new token**.
+3. **Token name:** `quanta-wsl-laptop` (or anything memorable).
+4. **Expiration:** 90 days.
+5. **Repository access:** "Only select repositories" → tick `quanta`.
+6. **Permissions → Repository permissions** — set the following two, leave everything else as "No access":
+   - **Contents** → **Read and write**   ← required for `git push`
+   - **Metadata** → Read-only (auto-selected and required)
+7. Click **Generate token**.
+8. **Copy the `github_pat_…` string immediately** — GitHub only shows it once. If you lose it, you have to regenerate.
+
+> **Common mistake:** forgetting `Contents: Read and write`. If you only set `Metadata: Read`, the API works but `git push` fails with `403 Permission denied`. If that happens, edit the token, set Contents to Read+write, **Save** — the same token string keeps working.
+
+##### Step 2: Configure git to remember the token
+```bash
+# Tell git where to store credentials (in plain ~/.git-credentials, chmod 600)
+git config --global credential.helper store
+```
+
+> Plain-text storage is acceptable on a personal laptop. On a shared machine, use `credential.helper cache --timeout=86400` instead (in-memory, expires after a day).
+
+##### Step 3: Add the remote and push
+```bash
+cd ~/trading_project       # or ~/quanta — wherever your repo lives
+git remote add origin https://github.com/<your-username>/quanta.git
+git remote -v              # verify the URL
+git push -u origin main    # -u sets upstream so future pushes are just `git push`
+```
+On the very first push, git will prompt:
+```
+Username for 'https://github.com': <your-github-username>
+Password for 'https://...':         <paste the github_pat_... token here>
+```
+The token is saved to `~/.git-credentials`. **Future pushes will not prompt.**
+
+##### Step 4: Verify
+```bash
+git ls-remote origin       # should list 'refs/heads/main'
+git log --oneline @{u}..   # should print nothing (local == remote)
+```
+Open `https://github.com/<your-username>/quanta` in the browser — your README should be visible.
+
+##### When the token expires (in 90 days)
+1. Generate a new PAT (same steps as Step 1).
+2. Replace the cached one:
+   ```bash
+   sed -i '/github\.com/d' ~/.git-credentials   # remove the old line
+   git push                                     # will prompt; paste the new token
+   ```
+
+#### 2.5.3 — Option A: SSH key (alternative)
+Test first — if this already says "Hi `<username>`!", you can skip the keygen:
 ```bash
 ssh -T git@github.com
 ```
@@ -283,22 +350,37 @@ cat ~/.ssh/id_ed25519.pub
 
 # 4. Re-test
 ssh -T git@github.com       # expect: Hi <username>! You've successfully authenticated...
-```
 
-#### 2.5.2 Create the empty GitHub repo
-In the GitHub web UI: **New repository** → name it `quanta` (or `trading_project`) → **Private** → **do NOT** tick "Add a README", "Add .gitignore", or "Add a license" (you already have those locally). Click **Create repository**.
-
-#### 2.5.3 Link the local repo to GitHub and push
-GitHub will show you the exact commands; they are:
-```bash
+# 5. Add the remote (note: SSH URL, not HTTPS) and push
 git remote add origin git@github.com:<your-username>/quanta.git
-git remote -v                                # verify the URL
-git push -u origin main                      # -u sets the upstream so future pushes are just `git push`
+git push -u origin main
 ```
 
-> **If you accidentally created the GitHub repo *with* a README** (so it has its own first commit), you have two options:
-> - **Easy:** delete the GitHub repo and recreate it empty. Then run the commands above.
-> - **Manual:** `git pull --rebase origin main` to replay your local commit on top of GitHub's, fix any conflicts, then `git push -u origin main`.
+#### 2.5.4 Recovery: "I accidentally created the GitHub repo with a README"
+Then GitHub already has its own first commit and your push will be rejected as non-fast-forward. Two options:
+- **Easy:** delete the GitHub repo (Settings → bottom of page → Delete) and recreate it empty. Then re-run §2.5.2 / §2.5.3.
+- **Manual:** rebase your local work on top of GitHub's:
+  ```bash
+  git pull --rebase origin main      # may prompt to resolve conflicts
+  git push -u origin main
+  ```
+
+#### 2.5.5 Recovery: "I leaked my PAT (e.g. pasted it in a chat or commit)"
+Treat the token as compromised:
+1. Go to https://github.com/settings/tokens → click the token → **Revoke**.
+2. Generate a fresh one (§2.5.2 Step 1).
+3. Update local credentials:
+   ```bash
+   sed -i '/github\.com/d' ~/.git-credentials
+   git push                  # prompts; paste the new token
+   ```
+4. If the leaked token was already used to push secrets, see §2.5.6.
+
+#### 2.5.6 Recovery: "I committed a secret"
+1. **Rotate the secret first** (e.g. regenerate the API key in the provider's dashboard). The git history fix is secondary — the leaked credential is the actual emergency.
+2. Remove it from history: `git filter-repo --path path/to/file --invert-paths` (install via `pip install git-filter-repo`).
+3. Force-push: `git push --force-with-lease origin main`.
+4. Add the file/pattern to `.gitignore` so it can't recur.
 
 ### Definition of Done
 - [ ] `git log --oneline` shows your first commit.
