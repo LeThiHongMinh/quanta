@@ -1,0 +1,167 @@
+\documentclass[letterpaper,10.5pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand*\familydefault{\sfdefault}
+
+\definecolor{light-grey}{gray}{0.83}
+\definecolor{dark-grey}{gray}{0.3}
+\definecolor{text-grey}{gray}{.08}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{0in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.6in}
+\addtolength{\textheight}{1.2in}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+\titleformat{\section}{
+    \bfseries \vspace{2pt} \raggedright \large
+}{}{0em}{}[\color{light-grey}{\titlerule[2pt]}\vspace{-4pt}]
+\titlespacing*{\section}{0pt}{4pt}{5pt}
+
+\newcommand{\resumeItem}[1]{
+  \item\small{{#1 \vspace{-1pt}}}
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-1pt}\item
+    \begin{tabular*}{\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & {\color{dark-grey}\small #2}\vspace{1pt}\\
+      \textit{#3} & {\color{dark-grey}\small #4}\\
+    \end{tabular*}\vspace{-4pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{\textwidth}{l@{\extracolsep{\fill}}r}
+      #1 & {\color{dark-grey}\small #2} \\
+    \end{tabular*}\vspace{-4pt}
+}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{0pt}}
+
+\color{text-grey}
+
+\begin{document}
+
+%----------HEADING----------
+\begin{center}
+    \textbf{\Huge LE THI HONG MINH} \\ \vspace{5pt}
+    \small \texttt{+65 8653 9996} \hspace{1pt} $|$
+    \hspace{1pt} \texttt{e1297762@u.nus.edu} \hspace{1pt} $|$
+    \hspace{1pt} \href{https://www.linkedin.com/in/lethihongminh/}{linkedin.com/in/lethihongminh} \hspace{1pt} $|$
+    \hspace{1pt} \href{https://github.com/LeThiHongMinh}{github.com/LeThiHongMinh}
+    \\ \vspace{-3pt}
+\end{center}
+
+%-----------EDUCATION-----------
+\section{EDUCATION}
+\resumeSubHeadingListStart
+  \resumeSubheading
+    {National University of Singapore}{Aug 2023 -- Jul 2027}
+    {B.Eng. Computer Engineering \& Second Major in Mathematics}{Singapore}
+    \resumeItemListStart
+      \resumeItem{\textbf{GPA: 4.5/5.0} --- First Class Honours (equivalent)}
+      \resumeItem{\textbf{CS}: Data Structures \& Algorithms, Algorithm Design, Software Engineering, Real-Time Operating Systems}
+      \resumeItem{\textbf{Math}: Linear Algebra, Probability \& Statistics, Discrete Mathematics, Calculus}
+    \resumeItemListEnd
+\resumeSubHeadingListEnd
+
+%-----------HONORS & COMPETITIONS-----------
+\section{HONORS \& COMPETITIONS}
+\resumeSubHeadingListStart
+  \resumeSubheading
+    {Hanoi Mathematical Olympiad}{2022}
+    {2nd Prize --- City-level olympiad, top placement among $\sim$500 contestants}{}
+\resumeSubHeadingListEnd
+
+%-----------PROJECTS-----------
+\section{PROJECTS}
+\resumeSubHeadingListStart
+
+\resumeProjectHeading
+  {\textbf{Tick-to-Trade Market-Data Engine} $|$ \emph{C++20, NASDAQ ITCH 5.0, mmap, CMake, GoogleTest}}{May 2026 -- Present}
+  \resumeItemListStart
+    \resumeItem{Built a \textbf{zero-copy C++20 parser} for the NASDAQ TotalView-ITCH 5.0 L3 order-by-order feed (memory-mapped I/O, branchless big-endian decode, visitor-pattern dispatch), processing \textbf{268M real market-data messages in 1.84s} ($\sim$\textbf{146M msg/s}, $\sim$4.2\,GB/s) on a full trading day of live exchange data}
+    \resumeItem{Verified framing correctness against an \textbf{independent Python reconciliation oracle}, matching exact per-message-type counts across all 22 message types to guarantee zero parser drift}
+    \resumeItem{Reconstructing an \textbf{L3 limit order book} to measure \textbf{queue-position adverse selection} (post-trade markout by queue rank) across millions of passive fills, quantifying execution cost in basis points}
+  \resumeItemListEnd
+
+\resumeProjectHeading
+  {\textbf{Real-Time Trading Terminal} $|$ \emph{C, FreeRTOS, ARM Cortex-M0+}}{Mar 2026 -- Apr 2026}
+  \resumeItemListStart
+    \resumeItem{Built a \textbf{bare-metal trading terminal} processing live streaming market data with \textbf{sub-millisecond context switching}; implemented a momentum signal pipeline gated by state-machine confirmation stages to eliminate stale-data re-execution}
+    \resumeItem{Designed inter-task communication using \textbf{queues, binary semaphores, and priority-inheritance mutexes} to coordinate 6 concurrent tasks (ISR-driven UART ingestion, signal computation, trade execution, display) with zero data races}
+    \resumeItem{Resolved a critical race condition causing unintended trade execution; built \textbf{highest-priority hardware panic path} (ISR $\rightarrow$ semaphore $\rightarrow$ dedicated task) atomically exiting all positions with deterministic worst-case latency}
+  \resumeItemListEnd
+
+\resumeSubHeadingListEnd
+
+%-----------EXPERIENCE-----------
+\section{EXPERIENCE}
+\resumeSubHeadingListStart
+
+\resumeSubheading
+  {ShopBack}{Jun 2026 -- Dec 2026}
+  {Software Engineering Intern (Voucher \& Partnerships / eSIM)}{Singapore}
+  \resumeItemListStart
+    \resumeItem{Developing \textbf{backend services} for a high-traffic consumer platform (Node.js, TypeScript, PostgreSQL, Kubernetes, AWS) with observability via Datadog; platform serves millions of users across Southeast Asia}
+  \resumeItemListEnd
+
+\resumeSubheading
+  {SAP}{Jun 2025 -- Dec 2025}
+  {Software Engineering Intern (AI Systems)}{Singapore}
+  \resumeItemListStart
+    \resumeItem{Designed \textbf{scalable quantitative evaluation pipelines} (Python, Shell); executed \textbf{300+ benchmarks across 30+ models} using statistical methodology to drive data-driven model selection for production deployment}
+    \resumeItem{Integrated \textbf{15+ benchmark datasets} with automated scoring infrastructure; deployed a \textbf{containerized real-time observability dashboard} (Docker, Kubernetes) monitoring metrics across parallel pipeline runs at scale}
+  \resumeItemListEnd
+
+\resumeSubheading
+  {National University of Singapore}{May 2024 -- Aug 2024}
+  {Research Assistant}{Singapore}
+  \resumeItemListStart
+    \resumeItem{Processed and analyzed \textbf{10B+ open-source activity events} (GH Archive, 2011--2024) spanning \textbf{500GB+} across millions of repositories using \textbf{Snowflake, BigQuery, and Python}}
+    \resumeItem{Built \textbf{data pipelines} aggregating event-level signals (commits, issues, forks) for \textbf{longitudinal statistical analysis} of developer collaboration, uncovering 13-year repository-growth and contribution trends}
+  \resumeItemListEnd
+
+\resumeSubHeadingListEnd
+
+%-----------SKILLS-----------
+\section{SKILLS}
+\begin{itemize}[leftmargin=0in, label={}]
+\small{\item{
+ \textbf{Languages}: C++, C, Python, Java, TypeScript, SQL (PostgreSQL) \\
+ \textbf{Quant}: Backtesting, Statistical analysis, Signal extraction, Time-series data, PnL modeling, Market microstructure \\
+ \textbf{Systems}: FreeRTOS, Docker, Kubernetes, AWS (EC2, S3), Git \\
+ \textbf{Domains}: Real-time \& low-latency systems, Event-driven architecture, Concurrency \& synchronization
+}}
+\end{itemize}
+
+\end{document}
